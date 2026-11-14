@@ -83,3 +83,13 @@ Purpose: Mine Safety and Worker Monitoring
 ---
 
 * T﻿ARVEX – Improving Mine Safety Through Technology.*
+## 📸 Project Screenshots
+
+### Dashboard Overview
+![Dashboard](screenshots/dashboard-overview.png)
+
+### Worker Monitoring
+![Worker Monitoring](screenshots/worker-monitoring.png)
+
+### Safety Map
+![Safety Map](screenshots/safety-map.png)
