@@ -88,8 +88,10 @@ Purpose: Mine Safety and Worker Monitoring
 ### Dashboard Overview
 ![Dashboard](screenshots/dashboard-overview.png)
 
-### Worker Monitoring
-![Worker Monitoring](screenshots/worker-monitoring.png)
 
 ### Safety Map
 ![Safety Map](screenshots/safety-map.png)
+
+
+### Worker Monitoring
+![Worker Monitoring](screenshots/worker-monitoring.png)
