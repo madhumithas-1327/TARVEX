@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TARVEX - Admin Profile</title>
+
+    <style>
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #111;
+            color: white;
+            font-family: Arial, sans-serif;
+        }
+
+        .container {
+            width: 320px;
+            padding: 30px;
+            background: #1e1e1e;
+            border: 1px solid #ff8c00;
+            border-radius: 12px;
+        }
+
+        h2 {
+            color: #ff8c00;
+            text-align: center;
+        }
+
+        input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 12px;
+            margin: 10px 0;
+            background: #333;
+            color: white;
+            border: 1px solid #555;
+            border-radius: 6px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 15px;
+            background: #ff8c00;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        a {
+            display: block;
+            text-align: center;
+            margin-top: 18px;
+            color: #ff8c00;
+        }
+
+        #message {
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>👤 Admin Profile</h2>
+
+    <p>Current Username:</p>
+    <h3 id="currentUsername">Loading...</h3>
+
+    <hr>
+
+    <h3>Change Username</h3>
+
+    <form action="/update-username" method="post">
+
+        <input
+            type="password"
+            name="currentPassword"
+            placeholder="Current Password"
+            required>
+
+        <input
+            type="text"
+            name="newUsername"
+            placeholder="New Username"
+            minlength="3"
+            required>
+
+        <button type="submit">Update Username</button>
+
+    </form>
+
+    <p id="message"></p>
+
+    <a href="/dashboard.html">Back to Dashboard</a>
+
+</div>
+
+<script>
+    fetch("/api/profile")
+        .then(response => {
+            if (!response.ok) {
+                throw new Error("Unable to load profile");
+            }
+            return response.json();
+        })
+        .then(data => {
+            document.getElementById("currentUsername").innerText =
+                data.username;
+        })
+        .catch(error => {
+            document.getElementById("currentUsername").innerText =
+                "Unable to load";
+        });
+
+    const params = new URLSearchParams(window.location.search);
+    const message = document.getElementById("message");
+
+    if (params.get("error") === "password") {
+        message.style.color = "red";
+        message.innerText = "Incorrect current password.";
+    }
+
+    if (params.get("error") === "exists") {
+        message.style.color = "red";
+        message.innerText = "This username is already taken.";
+    }
+
+    if (params.get("error") === "username") {
+        message.style.color = "red";
+        message.innerText = "Please enter a valid username.";
+    }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>TARVEX - Worker Management</title>
+
+    <style>
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: #111315;
+        color: #f9fafb;
+    }
+
+    .header {
+        background: #080a0c;
+        color: white;
+        padding: 20px 30px;
+        border-bottom: 2px solid #f97316;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .logo {
+        font-size: 28px;
+        font-weight: bold;
+        color: #f97316;
+    }
+
+    .nav a {
+        color: #e5e7eb;
+        text-decoration: none;
+        margin-left: 20px;
+        font-weight: bold;
+    }
+
+    .nav a:hover {
+        color: #f97316;
+    }
+
+    .container {
+        max-width: 1200px;
+        margin: auto;
+        padding: 30px;
+    }
+
+    .form-box,
+    .table-box {
+        background: #1c2024;
+        color: white;
+        padding: 25px;
+        border-radius: 12px;
+        margin-bottom: 25px;
+        border: 1px solid #343a40;
+        box-shadow: 0 3px 12px rgba(0,0,0,0.3);
+    }
+
+    h1, h2, h3 {
+        color: #f97316;
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 15px;
+    }
+
+    input,
+    select {
+        width: 100%;
+        padding: 12px;
+        border-radius: 6px;
+        border: 1px solid #f97316;
+        background: #111315;
+        color: white;
+    }
+
+    input::placeholder {
+        color: #9ca3af;
+    }
+
+    input:focus,
+    select:focus {
+        outline: 2px solid #fb923c;
+    }
+
+    button {
+        width: 100%;
+        padding: 12px;
+        border-radius: 6px;
+        background: #f97316;
+        color: white;
+        border: none;
+        cursor: pointer;
+        font-weight: bold;
+    }
+
+    button:hover {
+        background: #c2410c;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        color: white;
+    }
+
+    th,
+    td {
+        padding: 12px;
+        border: 1px solid #3f454b;
+        text-align: center;
+    }
+
+    th {
+        background: #080a0c;
+        color: #f97316;
+    }
+
+    tr:hover {
+        background: #292e33;
+    }
+
+    .ACTIVE {
+        color: #4ade80;
+        font-weight: bold;
+    }
+
+    .INACTIVE {
+        color: #9ca3af;
+        font-weight: bold;
+    }
+
+    .EMERGENCY {
+        color: #ef4444;
+        font-weight: bold;
+    }
+
+    @media (max-width: 700px) {
+        .form-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .container {
+            padding: 15px;
+        }
+
+        .header {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .nav a {
+            margin-left: 0;
+            margin-right: 12px;
+        }
+
+        .table-box {
+            overflow-x: auto;
+        }
+
+        table {
+            min-width: 650px;
+        }
+    }
+</style>
+</head>
+
+<body>
+
+<header class="header">
+
+    <div class="logo">
+        ⛏️ TARVEX
+    </div>
+
+    <div class="nav">
+    <a href="index.html">🏠 Home</a>
+    <a href="dashboard.html">📊 Dashboard</a>
+    <a href="workers.html">👷 Workers</a>
+    <a href="location.html">🗺️ Location</a>
+    <a href="login.html">🔐 Login</a>
+</div>
+</header>
+
+<div class="container">
+
+    <h1>👷 Worker Management</h1>
+
+    <div class="form-box">
+
+        <h2>Add New Worker</h2>
+
+        <form id="workerForm">
+
+            <div class="form-grid">
+
+                <input
+                    type="text"
+                    id="name"
+                    placeholder="Worker Name"
+                    required
+                >
+
+                <input
+                    type="text"
+                    id="employeeId"
+                    placeholder="Employee ID"
+                    required
+                >
+
+                <input
+                    type="text"
+                    id="phone"
+                    placeholder="Phone Number"
+                    required
+                >
+
+                <select id="status">
+
+                    <option value="ACTIVE">
+                        ACTIVE
+                    </option>
+
+                    <option value="INACTIVE">
+                        INACTIVE
+                    </option>
+
+                    <option value="EMERGENCY">
+                        EMERGENCY
+                    </option>
+
+                </select>
+
+                <input
+                    type="number"
+                    id="latitude"
+                    placeholder="Latitude"
+                    step="any"
+                >
+
+                <input
+                    type="number"
+                    id="longitude"
+                    placeholder="Longitude"
+                    step="any"
+                >
+
+            </div>
+
+            <br>
+
+            <button type="button" onclick="getLocation()">
+                📍 Get Current Location
+            </button>
+
+            <br><br>
+
+            <button type="submit">
+                ➕ Add Worker
+            </button>
+
+        </form>
+
+        <p id="message"></p>
+
+    </div>
+
+
+    <div class="table-box">
+
+        <h2>Worker List</h2>
+
+        <table>
+
+            <thead>
+
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Employee ID</th>
+                    <th>Phone</th>
+                    <th>Status</th>
+                    <th>Latitude</th>
+                    <th>Longitude</th>
+                    <th>Action</th>
+            
+                   
+                   
+                </tr>
+
+            </thead>
+
+            <tbody id="workerTable"></tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+
+<script>
+    // TARVEX LOGIN SECURITY CHECK
+
+function getLocation() {
+
+    if (!navigator.geolocation) {
+
+        alert("Geolocation is not supported.");
+
+        return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+
+        function(position) {
+
+            document.getElementById("latitude").value =
+                position.coords.latitude;
+
+            document.getElementById("longitude").value =
+                position.coords.longitude;
+
+            alert("📍 Location detected!");
+
+        },
+
+        function() {
+
+            alert(
+                "Unable to get location. Please allow location permission."
+            );
+
+        }
+    );
+}
+
+
+document.getElementById("workerForm")
+.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const worker = {
+
+        name:
+            document.getElementById("name").value,
+
+        employeeId:
+            document.getElementById("employeeId").value,
+
+        phone:
+            document.getElementById("phone").value,
+
+        status:
+            document.getElementById("status").value,
+
+        latitude:
+            document.getElementById("latitude").value
+            ? parseFloat(
+                document.getElementById("latitude").value
+              )
+            : null,
+
+        longitude:
+            document.getElementById("longitude").value
+            ? parseFloat(
+                document.getElementById("longitude").value
+              )
+            : null
+    };
+
+
+    const response = await fetch(
+        "/api/workers",
+        {
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify(worker)
+        }
+    );
+
+
+    if (response.ok) {
+
+        document.getElementById("message").innerText =
+            "✅ Worker added successfully!";
+
+        document.getElementById("workerForm").reset();
+
+        loadWorkers();
+
+    } else {
+
+        document.getElementById("message").innerText =
+            "❌ Failed to add worker.";
+
+    }
+
+});
+
+
+async function loadWorkers() {
+
+    const response = await fetch("/api/workers");
+    const workers = await response.json();
+
+    const table = document.getElementById("workerTable");
+
+    table.innerHTML = "";
+
+    workers.forEach(worker => {
+
+        const row = document.createElement("tr");
+
+        row.innerHTML = `
+            <td>${worker.id}</td>
+            <td>${worker.name}</td>
+            <td>${worker.employeeId}</td>
+            <td>${worker.phone}</td>
+            <td>${worker.status}</td>
+            <td>${worker.latitude ?? "-"}</td>
+            <td>${worker.longitude ?? "-"}</td>
+
+            <td>
+                <button onclick="editWorker(${worker.id})">
+                    ✏️ Edit
+                </button>
+
+                <button onclick="deleteWorker(${worker.id})">
+                    🗑️ Delete
+                </button>
+
+                <button onclick="trackWorker(${worker.id})">
+                    📍 Track
+                </button>
+            </td>
+        `;
+
+        table.appendChild(row);
+    });
+}
+async function editWorker(id) {
+
+    const response = await fetch(`/api/workers/${id}`);
+    const worker = await response.json();
+
+    const name = prompt("Enter Worker Name:", worker.name);
+    if (name === null) return;
+
+    const employeeId = prompt(
+        "Enter Employee ID:",
+        worker.employeeId
+    );
+    if (employeeId === null) return;
+
+    const phone = prompt(
+        "Enter Phone Number:",
+        worker.phone
+    );
+    if (phone === null) return;
+
+    const status = prompt(
+        "Enter Status (ACTIVE / INACTIVE / EMERGENCY):",
+        worker.status
+    );
+    if (status === null) return;
+
+    const latitude = prompt(
+        "Enter Latitude:",
+        worker.latitude
+    );
+    if (latitude === null) return;
+
+    const longitude = prompt(
+        "Enter Longitude:",
+        worker.longitude
+    );
+    if (longitude === null) return;
+
+    const updatedWorker = {
+        name: name,
+        employeeId: employeeId,
+        phone: phone,
+        status: status,
+        latitude: parseFloat(latitude),
+        longitude: parseFloat(longitude)
+    };
+
+    const updateResponse = await fetch(
+        `/api/workers/${id}`,
+        {
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(updatedWorker)
+        }
+    );
+
+    if (updateResponse.ok) {
+        alert("✅ Worker updated successfully!");
+        loadWorkers();
+    } else {
+        alert("❌ Failed to update worker");
+    }
+}
+
+async function deleteWorker(id) {
+
+    const confirmDelete = confirm(
+        "⚠️ Are you sure you want to delete this worker?"
+    );
+
+    if (!confirmDelete) {
+        return;
+    }
+
+    try {
+
+        const response = await fetch(
+            `/api/workers/${id}`,
+            {
+                method: "DELETE"
+            }
+        );
+
+        if (response.ok) {
+
+            alert("✅ Worker deleted successfully!");
+
+            loadWorkers();
+
+        } else {
+
+            alert("❌ Failed to delete worker.");
+
+        }
+
+    } catch (error) {
+
+        console.error(error);
+
+        alert("❌ Server connection error.");
+
+    }
+}
+
+
+function trackWorker(id) {
+    window.location.href = `location.html?id=${id}`;
+}
+loadWorkers();
+async function emergencyWorker(id) {
+
+    const confirmEmergency =
+        confirm("🚨 Are you sure you want to trigger an emergency?");
+
+    if (!confirmEmergency) {
+        return;
+    }
+
+    const response = await fetch(`/api/workers/${id}`, {
+        method: "PUT",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            status: "EMERGENCY"
+        })
+    });
+
+    if (response.ok) {
+        alert("🚨 Emergency alert activated!");
+        loadWorkers();
+    } else {
+        alert("Failed to activate emergency.");
+    }
+}
+let trackingId = null;
+
+function startTracking(workerId) {
+
+    if (!navigator.geolocation) {
+        alert("GPS is not supported by this browser.");
+        return;
+    }
+
+    if (trackingId !== null) {
+        navigator.geolocation.clearWatch(trackingId);
+    }
+
+    alert("📡 Live location tracking started!");
+
+    trackingId = navigator.geolocation.watchPosition(
+        async function(position) {
+
+            const latitude = position.coords.latitude;
+            const longitude = position.coords.longitude;
+
+            console.log(
+                "📍 Live Location:",
+                latitude,
+                longitude
+            );
+
+            try {
+
+                const response = await fetch(
+                    `/api/workers/${workerId}`,
+                    {
+                        method: "PUT",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({
+                            latitude: latitude,
+                            longitude: longitude
+                        })
+                    }
+                );
+
+                if (!response.ok) {
+                    console.error("Failed to update location");
+                }
+
+            } catch (error) {
+
+                console.error(
+                    "Location update error:",
+                    error
+                );
+            }
+        },
+
+        function(error) {
+
+            alert(
+                "Unable to get GPS location: " +
+                error.message
+            );
+        },
+
+        {
+            enableHighAccuracy: true,
+            maximumAge: 5000,
+            timeout: 10000
+        }
+    );
+}
+</script>
+
+</body>
+</html>

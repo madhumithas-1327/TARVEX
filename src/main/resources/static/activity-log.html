@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TARVEX - Activity Log</title>
+
+    <style>
+        body {
+            margin: 0;
+            padding: 25px;
+            background: #111;
+            color: white;
+            font-family: Arial, sans-serif;
+        }
+
+        h2 {
+            color: #ff8c00;
+            text-align: center;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 30px auto;
+            padding: 25px;
+            background: #1e1e1e;
+            border: 1px solid #ff8c00;
+            border-radius: 12px;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            min-width: 500px;
+        }
+
+        th, td {
+            padding: 13px;
+            border: 1px solid #444;
+            text-align: center;
+        }
+
+        th {
+            background: #ff8c00;
+            color: black;
+        }
+
+        tr:nth-child(even) {
+            background: #292929;
+        }
+
+        a {
+            color: #ff8c00;
+            display: inline-block;
+            margin-top: 20px;
+            text-decoration: none;
+        }
+
+        #status {
+            text-align: center;
+            color: #ff8c00;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>📋 TARVEX Admin Activity Log</h2>
+
+    <p id="status">Loading activity records...</p>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Username</th>
+                    <th>Activity</th>
+                    <th>Date & Time</th>
+                </tr>
+            </thead>
+
+            <tbody id="activityTable"></tbody>
+        </table>
+    </div>
+
+    <a href="/dashboard.html">← Back to Dashboard</a>
+
+</div>
+
+<script>
+    fetch("/api/activity-logs")
+        .then(response => {
+            if (!response.ok) {
+                throw new Error("Unable to load records");
+            }
+            return response.json();
+        })
+        .then(data => {
+
+            const table = document.getElementById("activityTable");
+            const status = document.getElementById("status");
+
+            table.replaceChildren();
+
+            if (data.length === 0) {
+                status.innerText = "No activity records found.";
+                return;
+            }
+
+            data.forEach(log => {
+
+                const row = document.createElement("tr");
+
+                [
+                    log.id,
+                    log.username,
+                    log.action,
+                    log.activityTime
+                        ? new Date(log.activityTime).toLocaleString()
+                        : "N/A"
+                ].forEach(value => {
+                    const cell = document.createElement("td");
+                    cell.textContent = value ?? "";
+                    row.appendChild(cell);
+                });
+
+                table.appendChild(row);
+            });
+
+            status.innerText = "Total activities: " + data.length;
+        })
+        .catch(error => {
+            document.getElementById("status").innerText =
+                "Error loading activity records.";
+        });
+</script>
+
+</body>
+</html>

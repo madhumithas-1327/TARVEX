@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TARVEX - Admin Management</title>
+
+    <style>
+        body {
+            margin: 0;
+            padding: 30px;
+            background: #111315;
+            color: white;
+            font-family: Arial, sans-serif;
+        }
+
+        h1 {
+            color: #f97316;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+        }
+
+        .card {
+            background: #1c2024;
+            padding: 25px;
+            border-radius: 12px;
+            margin-top: 25px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 14px;
+            border-bottom: 1px solid #444;
+            text-align: left;
+        }
+
+        th {
+            color: #f97316;
+        }
+
+        select, button {
+            padding: 9px;
+            border-radius: 6px;
+            border: none;
+        }
+
+        button {
+            background: #f97316;
+            color: white;
+            cursor: pointer;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 20px;
+            color: #f97316;
+            text-decoration: none;
+        }
+
+        #message {
+            margin-top: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>🛡️ TARVEX Admin Management</h1>
+    <p>Manage user accounts and access roles.</p>
+
+    <a class="back" href="/dashboard.html">← Back to Dashboard</a>
+
+    <div class="card">
+        <h2>👥 User Management</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Username</th>
+                    <th>Current Role</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody id="userTable">
+                <tr>
+                    <td colspan="4">Loading users...</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <p id="message"></p>
+    </div>
+
+</div>
+
+<script>
+
+async function loadUsers() {
+    const response = await fetch("/api/admin/users");
+
+    if (!response.ok) {
+        document.getElementById("userTable").innerHTML =
+            "<tr><td colspan='4'>Unable to load users.</td></tr>";
+        return;
+    }
+
+    const users = await response.json();
+    const table = document.getElementById("userTable");
+
+    table.innerHTML = "";
+
+    users.forEach(user => {
+        const row = document.createElement("tr");
+
+        row.innerHTML = `
+            <td>${user.id}</td>
+            <td>${escapeHTML(user.username)}</td>
+            <td>${escapeHTML(user.role)}</td>
+            <td>
+                <select id="role-${user.id}">
+                    <option value="ADMIN" ${user.role === "ADMIN" ? "selected" : ""}>ADMIN</option>
+                    <option value="WORKER" ${user.role === "WORKER" ? "selected" : ""}>WORKER</option>
+                </select>
+
+                <button onclick="updateRole(${user.id})">Update</button>
+            </td>
+        `;
+
+        table.appendChild(row);
+    });
+}
+
+async function updateRole(id) {
+    const role = document.getElementById("role-" + id).value;
+
+    const response = await fetch(
+        `/api/admin/users/${id}/role?role=${role}`,
+        { method: "PUT" }
+    );
+
+    const result = await response.json();
+
+    document.getElementById("message").textContent =
+        result.message || result.message || "Role update failed.";
+
+    if (response.ok) {
+        loadUsers();
+    }
+}
+
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[character]);
+}
+
+loadUsers();
+
+</script>
+
+</body>
+</html>

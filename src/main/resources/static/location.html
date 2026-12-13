@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>TARVEX - Live Location</title>
+
+    <link rel="stylesheet"
+          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+   <style>
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: #111315;
+        color: #f9fafb;
+    }
+
+    .header {
+        background: #080a0c;
+        color: white;
+        padding: 20px 35px;
+        border-bottom: 2px solid #f97316;
+    }
+
+    .logo {
+        font-size: 28px;
+        font-weight: bold;
+        color: #f97316;
+    }
+
+    .nav a {
+        color: #e5e7eb;
+        text-decoration: none;
+        margin-right: 22px;
+        font-weight: bold;
+    }
+
+    .nav a:hover {
+        color: #f97316;
+    }
+
+    .container {
+        max-width: 1200px;
+        margin: auto;
+        padding: 25px;
+    }
+
+    .map-box,
+    .worker-box {
+        background: #1c2024;
+        color: white;
+        padding: 20px;
+        border-radius: 12px;
+        margin-bottom: 25px;
+        border: 1px solid #343a40;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    }
+
+    h1, h2, h3 {
+        color: #f97316;
+    }
+
+    #map {
+        height: 550px;
+        width: 100%;
+        border: 2px solid #f97316;
+        border-radius: 10px;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        color: white;
+    }
+
+    th, td {
+        padding: 12px;
+        border: 1px solid #3f454b;
+        text-align: center;
+    }
+
+    th {
+        background: #080a0c;
+        color: #f97316;
+    }
+
+    tr:hover {
+        background: #292e33;
+    }
+
+    .ACTIVE {
+        color: #4ade80;
+        font-weight: bold;
+    }
+
+    .INACTIVE {
+        color: #9ca3af;
+        font-weight: bold;
+    }
+
+    .EMERGENCY {
+        color: #ef4444;
+        font-weight: bold;
+    }
+
+    @media(max-width: 768px) {
+        .container {
+            padding: 15px;
+        }
+
+        .header {
+            padding: 15px;
+        }
+
+        table {
+            min-width: 650px;
+        }
+
+        .worker-box {
+            overflow-x: auto;
+        }
+    }
+</style>
+</head>
+
+<body>
+
+<div class="header">
+
+    <div class="logo">⛏️ TARVEX</div>
+
+    <br>
+
+    <div class="nav">
+    <a href="index.html">🏠 Home</a>
+    <a href="dashboard.html">📊 Dashboard</a>
+    <a href="workers.html">👷 Workers</a>
+    <a href="location.html">🗺️ Location</a>
+    <a href="login.html">🔐 Login</a>
+</div>
+
+</div>
+
+<div class="container">
+
+    <h1>🗺️ Live Worker Location</h1>
+    <div id="emergencyAlert"
+     style="display:none;
+            background:#fee2e2;
+            color:#991b1b;
+            padding:18px;
+            margin:15px 0;
+            border:2px solid #dc2626;
+            border-radius:10px;
+            font-weight:bold;
+            font-size:18px;">
+</div>
+
+    <div class="map-box">
+
+        <h2>📍 Mine Worker Monitoring</h2>
+
+        <div id="map"></div>
+
+    </div>
+
+    <div class="worker-box">
+
+        <h2>👷 Worker Locations</h2>
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Employee ID</th>
+                    <th>Status</th>
+                    <th>Latitude</th>
+                    <th>Longitude</th>
+                </tr>
+            </thead>
+
+            <tbody id="workerTable"></tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+    // TARVEX LOGIN SECURITY CHECK
+
+ 
+const map = L.map("map").setView(
+    [11.0168, 76.9558],
+    10
+);
+
+L.tileLayer(
+    "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+    {
+        attribution: "&copy; OpenStreetMap contributors"
+    }
+).addTo(map);
+
+
+// Mine safety zone
+
+L.circle(
+    [11.359598, 77.828403],
+    {
+        radius: 5000,
+        color: "red",
+        fillOpacity: 0.15
+    }
+).addTo(map);
+
+
+// Load workers
+
+async function loadLocations() {
+
+    const params = new URLSearchParams(window.location.search);
+    const workerId = params.get("id");
+
+    const response = await fetch("/api/workers");
+    const workers = await response.json();
+    const emergencyWorkers = workers.filter(
+    worker => worker.status === "EMERGENCY"
+);
+const emergencyAlert =
+    document.getElementById("emergencyAlert");
+
+if (emergencyWorkers.length > 0) {
+
+    emergencyAlert.style.display = "block";
+
+    emergencyAlert.innerHTML =
+        "🚨 EMERGENCY ALERT! " +
+        emergencyWorkers.length +
+        " worker(s) require immediate attention!";
+
+} else {
+
+    emergencyAlert.style.display = "none";
+
+}
+
+const alertBox = document.getElementById("emergencyAlert");
+
+if (emergencyWorkers.length > 0) {
+    alertBox.style.display = "block";
+
+    alertBox.innerHTML =
+        "🚨 EMERGENCY ALERT! " +
+        emergencyWorkers.length +
+        " worker(s) require immediate attention!";
+} else {
+    alertBox.style.display = "none";
+}
+
+    const table = document.getElementById("workerTable");
+    table.innerHTML = "";
+
+    let workersToShow = workers;
+
+    // If Track button passed an ID,
+    // show only that worker
+    if (workerId) {
+        workersToShow = workers.filter(
+            worker => worker.id == workerId
+        );
+    }
+
+    workersToShow.forEach(worker => {
+
+        const row = document.createElement("tr");
+
+        row.innerHTML = `
+            <td>${worker.name}</td>
+            <td>${worker.employeeId}</td>
+            <td class="${worker.status}">
+                ${worker.status}
+            </td>
+            <td>${worker.latitude ?? "-"}</td>
+            <td>${worker.longitude ?? "-"}</td>
+        `;
+
+        table.appendChild(row);
+
+        if (
+            worker.latitude != null &&
+            worker.longitude != null
+        ) {
+
+            const marker = L.marker([
+                worker.latitude,
+                worker.longitude
+            ])
+            .addTo(map)
+            .bindPopup(`
+                <b>👷 ${worker.name}</b><br>
+                Employee ID: ${worker.employeeId}<br>
+                Status: ${worker.status}<br>
+                Latitude: ${worker.latitude}<br>
+                Longitude: ${worker.longitude}
+            `);
+
+            marker.openPopup();
+
+            // Move map to selected worker
+            map.setView(
+                [worker.latitude, worker.longitude],
+                15
+            );
+        }
+    });
+}
+
+
+loadLocations();
+
+setInterval(loadLocations, 10000);
+
+</script>
+
+</body>
+</html>

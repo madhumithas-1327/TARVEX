@@ -1,0 +1,605 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TARVEX - Attendance Management</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 25px;
+    background: #111315;
+    color: white;
+    font-family: Arial, sans-serif;
+}
+
+h1 {
+    color: #f97316;
+}
+
+.container {
+    max-width: 1100px;
+    margin: auto;
+}
+
+.card {
+    background: #1c1f22;
+    padding: 22px;
+    border-radius: 12px;
+    margin-top: 20px;
+}
+
+select, button {
+    padding: 11px;
+    border-radius: 6px;
+    border: none;
+    margin: 5px;
+}
+
+select {
+    background: #303438;
+    color: white;
+}
+
+button {
+    background: #f97316;
+    color: white;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+button:hover {
+    background: #ea580c;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+}
+
+th, td {
+    padding: 13px;
+    text-align: left;
+    border-bottom: 1px solid #444;
+}
+
+th {
+    color: #f97316;
+}
+
+.status {
+    font-weight: bold;
+}
+
+.present {
+    color: #22c55e;
+}
+
+.absent {
+    color: #ef4444;
+}
+
+.message {
+    margin-top: 15px;
+    color: #f97316;
+}
+
+.back {
+    color: #f97316;
+    text-decoration: none;
+}
+.summary {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin-top: 20px;
+}
+
+.summary-card {
+    background: #1c1f22;
+    padding: 20px;
+    border-radius: 12px;
+    border-left: 4px solid #f97316;
+}
+
+.summary-card h3 {
+    color: #aaa;
+}
+
+.summary-card p {
+    font-size: 28px;
+    font-weight: bold;
+    margin: 5px 0;
+}
+
+@media (max-width: 600px) {
+    .summary {
+        grid-template-columns: 1fr;
+    }
+}
+@media print {
+    body {
+        background: white !important;
+        color: black !important;
+    }
+
+    button, input, select, nav, a {
+        display: none !important;
+    }
+
+    .summary-card {
+        background: white !important;
+        color: black !important;
+        border: 1px solid #ccc;
+    }
+
+    table {
+        color: black !important;
+        width: 100%;
+    }
+
+    th, td {
+        color: black !important;
+        border: 1px solid #ccc;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<a class="back" href="/dashboard.html">← Back to Dashboard</a>
+
+<h1>⛏️ TARVEX Attendance Management</h1>
+<p id="todayDate" style="color:#aaa;"></p>
+<p>Manage daily mine worker attendance.</p>
+
+<div class="card">
+    <h2>Mark Attendance</h2>
+
+    <select id="workerName">
+        <option value="">Select Worker</option>
+    </select>
+
+    <button onclick="markAttendance('check-in')">
+        Mark Present
+    </button>
+
+    <button onclick="markAttendance('absent')">
+        Mark Absent
+    </button>
+
+    <p class="message" id="message"></p>
+</div>
+<div class="summary">
+    <div class="summary-card">
+        <h3>🟢 Present</h3>
+        <p id="presentCount">0</p>
+    </div>
+
+    <div class="summary-card">
+        <h3>🔴 Absent</h3>
+        <p id="absentCount">0</p>
+    </div>
+
+    <div class="summary-card">
+        <h3>👷 Total Marked</h3>
+        <p id="totalCount">0</p>
+    </div>
+</div>
+<div class="card">
+    <h2>Today's Attendance</h2>
+    <button onclick="exportAttendance()"
+        style="background:#f97316; color:white; padding:12px 20px; border:none; border-radius:8px; cursor:pointer;">
+    📥 Export Attendance CSV
+</button>
+<button onclick="window.print()"
+        style="background:#333; color:white; padding:12px 20px; border:none; border-radius:8px; cursor:pointer;">
+    🖨️ Print Attendance
+</button>
+    <input
+    type="text"
+    id="attendanceSearch"
+    placeholder="🔍 Search worker by name..."
+    oninput="filterAttendance()"
+    style="width:100%; padding:12px; margin:15px 0; border-radius:8px;"
+>
+<select id="statusFilter"
+        onchange="filterAttendance()"
+        style="width:100%; padding:12px; margin-bottom:15px; border-radius:8px;">
+    <option value="ALL">📋 All Status</option>
+    <option value="PRESENT">🟢 Present</option>
+    <option value="ABSENT">🔴 Absent</option>
+</select>
+    <button onclick="loadAttendance()">Refresh</button>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Worker</th>
+                <th>Date</th>
+                <th>Check In</th>
+                <th>Check Out</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+
+        <tbody id="attendanceTable">
+            <tr>
+                <td colspan="6">Loading attendance...</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+</div>
+<div class="card" style="margin-top:25px;">
+    <h2>📊 Monthly Attendance Report</h2>
+
+    <input type="month" id="reportMonth">
+
+    <button onclick="loadMonthlyReport()"
+            style="background:#f97316; color:white; padding:12px 20px; border:none; border-radius:8px; cursor:pointer;">
+        View Report
+    </button>
+<button onclick="exportMonthlyReport()"
+        style="background:#22c55e; color:white; padding:12px 20px; border:none; border-radius:8px; cursor:pointer;">
+    📥 Download Monthly Report
+</button>
+    <div style="overflow-x:auto; margin-top:20px;">
+        <table>
+            <thead>
+                <tr>
+                    <th>Worker Name</th>
+                    <th>Present Days</th>
+                    <th>Absent Days</th>
+                    <th>Total Marked</th>
+                    <th>Attendance %</th>
+                </tr>
+            </thead>
+            <tbody id="monthlyAttendanceBody">
+                <tr>
+                    <td colspan="5">Select a month to view the report.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+<script>
+
+async function loadWorkers() {
+    const select = document.getElementById("workerName");
+
+    try {
+        const response = await fetch("/api/workers");
+
+        if (!response.ok) {
+            throw new Error("Unable to load workers");
+        }
+
+        const workers = await response.json();
+
+        select.innerHTML = '<option value="">Select Worker</option>';
+
+        workers.forEach(worker => {
+            const option = document.createElement("option");
+            option.value = worker.name;
+            option.textContent = worker.name;
+            select.appendChild(option);
+        });
+
+    } catch (error) {
+        document.getElementById("message").textContent =
+            "Error loading workers. Check your worker API.";
+    }
+}
+
+async function markAttendance(action) {
+    const name = document.getElementById("workerName").value;
+    const message = document.getElementById("message");
+
+    if (!name) {
+        message.textContent = "Please select a worker.";
+        return;
+    }
+
+    try {
+        const response = await fetch(
+            "/api/attendance/" + action +
+            "?workerName=" + encodeURIComponent(name),
+            { method: "POST" }
+        );
+
+        if (!response.ok) {
+            const error = await response.text();
+            throw new Error(error || "Attendance update failed");
+        }
+
+        message.textContent = "Attendance updated successfully!";
+        await loadAttendance();
+
+    } catch (error) {
+        message.textContent = error.message;
+    }
+}
+
+async function loadAttendance() {
+    const table = document.getElementById("attendanceTable");
+
+    try {
+        const response = await fetch("/api/attendance");
+
+        if (!response.ok) {
+            throw new Error("Unable to load attendance");
+        }
+
+        const records = await response.json();
+        const present = records.filter(record => record.status === "PRESENT").length;
+const absent = records.filter(record => record.status === "ABSENT").length;
+
+document.getElementById("presentCount").textContent = present;
+document.getElementById("absentCount").textContent = absent;
+document.getElementById("totalCount").textContent = records.length;
+
+        table.innerHTML = "";
+
+        if (records.length === 0) {
+            table.innerHTML =
+                '<tr><td colspan="6">No attendance records today.</td></tr>';
+            return;
+        }
+
+        records.forEach(record => {
+            const row = document.createElement("tr");
+
+            const statusClass = record.status === "PRESENT"
+                ? "present" : "absent";
+
+            row.innerHTML = `
+                <td>${escapeHTML(record.workerName)}</td>
+                <td>${record.attendanceDate || "-"}</td>
+                <td>${record.checkIn || "-"}</td>
+                <td>${record.checkOut || "-"}</td>
+                <td class="status ${statusClass}">
+                    ${escapeHTML(record.status || "-")}
+                </td>
+                <td>
+                    ${record.status === "PRESENT" && !record.checkOut
+                        ? `<button onclick="checkOut(${record.id})">Check Out</button>`
+                        : "-"}
+                </td>
+            `;
+
+            table.appendChild(row);
+        });
+
+    } catch (error) {
+        table.innerHTML =
+            '<tr><td colspan="6">Error loading attendance.</td></tr>';
+    }
+    filterAttendance();
+}
+function filterAttendance() {
+    const searchValue = document
+        .getElementById("attendanceSearch")
+        .value.toLowerCase();
+
+    const statusValue = document
+        .getElementById("statusFilter")
+        .value;
+
+    const rows = document.querySelectorAll("#attendanceTable tr");
+
+    rows.forEach(row => {
+        const workerName = row.cells[0]?.textContent.toLowerCase() || "";
+        const status = row.cells[4]?.textContent.trim() || "";
+
+        const nameMatch = workerName.includes(searchValue);
+        const statusMatch = statusValue === "ALL" || status.includes(statusValue);
+
+        row.style.display = nameMatch && statusMatch ? "" : "none";
+    });
+}
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+}
+
+async function checkOut(id) {
+    try {
+        const response = await fetch(
+            "/api/attendance/check-out?id=" + id,
+            { method: "POST" }
+        );
+
+        if (!response.ok) {
+            throw new Error("Check-out failed");
+        }
+
+        document.getElementById("message").textContent =
+            "Worker checked out successfully.";
+
+        await loadAttendance();
+
+    } catch (error) {
+        document.getElementById("message").textContent = error.message;
+    }
+}
+
+loadWorkers();
+loadAttendance();
+
+setInterval(loadAttendance, 10000);
+document.getElementById("todayDate").textContent =
+    "📅 Date: " + new Date().toLocaleDateString();
+function exportAttendance() {
+    const rows = document.querySelectorAll("#attendanceTable tr");
+
+    let csv = "Worker Name,Date,Check In,Check Out,Status\n";
+
+    rows.forEach(row => {
+        if (row.style.display === "none") return;
+
+        const cells = row.querySelectorAll("td");
+
+        if (cells.length >= 5) {
+            const values = Array.from(cells)
+                .slice(0, 5)
+                .map(cell => '"' + cell.textContent.trim().replace(/"/g, '""') + '"');
+
+            csv += values.join(",") + "\n";
+        }
+    });
+
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "TARVEX_Attendance.csv";
+    link.click();
+
+    URL.revokeObjectURL(url);
+}
+async function loadMonthlyReport() {
+    const selectedMonth = document.getElementById("reportMonth").value;
+
+    if (!selectedMonth) {
+        alert("Please select a month.");
+        return;
+    }
+
+    const [year, month] = selectedMonth.split("-");
+
+    try {
+        const response = await fetch(
+            `/api/attendance/monthly?month=${month}&year=${year}`
+        );
+
+        if (!response.ok) {
+            throw new Error("Unable to load monthly report");
+        }
+
+        const records = await response.json();
+        const workerReports = {};
+
+        records.forEach(record => {
+            const name = record.workerName;
+
+            if (!workerReports[name]) {
+                workerReports[name] = {
+                    present: 0,
+                    absent: 0
+                };
+            }
+
+            if (record.status === "PRESENT") {
+                workerReports[name].present++;
+            } else if (record.status === "ABSENT") {
+                workerReports[name].absent++;
+            }
+        });
+
+        const tbody = document.getElementById("monthlyAttendanceBody");
+        tbody.innerHTML = "";
+
+        const workers = Object.entries(workerReports);
+
+        if (workers.length === 0) {
+            tbody.innerHTML =
+                '<tr><td colspan="5">No attendance records found.</td></tr>';
+            return;
+        }
+
+        workers.forEach(([name, data]) => {
+            const total = data.present + data.absent;
+            const percentage = total > 0
+                ? ((data.present / total) * 100).toFixed(1)
+                : "0.0";
+
+            const row = document.createElement("tr");
+
+            row.innerHTML = `
+                <td>${escapeHTML(name)}</td>
+                <td>${data.present}</td>
+                <td>${data.absent}</td>
+                <td>${total}</td>
+                <td style="color:${
+    Number(percentage) >= 90 ? '#22c55e' :
+    Number(percentage) >= 75 ? '#f97316' : '#ef4444'
+}; font-weight:bold;">
+    ${percentage}%
+</td>
+            `;
+
+            tbody.appendChild(row);
+        });
+
+    } catch (error) {
+        alert(error.message);
+    }
+}
+function exportMonthlyReport() {
+    const selectedMonth = document.getElementById("reportMonth").value;
+
+    if (!selectedMonth) {
+        alert("Please select a month first.");
+        return;
+    }
+
+    const rows = document.querySelectorAll("#monthlyAttendanceBody tr");
+
+    let csv = "Worker Name,Present Days,Absent Days,Total Marked,Attendance Percentage\n";
+
+    let count = 0;
+
+    rows.forEach(row => {
+        const cells = row.querySelectorAll("td");
+
+        if (cells.length === 5) {
+            const values = Array.from(cells).map(cell =>
+                '"' + cell.textContent.trim().replace(/"/g, '""') + '"'
+            );
+
+            csv += values.join(",") + "\n";
+            count++;
+        }
+    });
+
+    if (count === 0) {
+        alert("No monthly report available to download. Please view a report first.");
+        return;
+    }
+
+    const blob = new Blob([csv], {
+        type: "text/csv;charset=utf-8;"
+    });
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = `TARVEX_Monthly_Report_${selectedMonth}.csv`;
+    link.click();
+
+    URL.revokeObjectURL(url);
+}
+</script>
+
+</body>
+</html>

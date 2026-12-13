@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>TARVEX - Worker Registration</title>
+    
+   <style>
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        margin: 0;
+        padding: 0;
+        font-family: Arial, sans-serif;
+        background: #111315;
+        color: #f9fafb;
+    }
+
+    .header {
+        background: #080a0c;
+        color: white;
+        padding: 20px 35px;
+        border-bottom: 2px solid #f97316;
+    }
+
+    .logo {
+        font-size: 28px;
+        font-weight: bold;
+        color: #f97316;
+    }
+
+    .nav a {
+        color: #e5e7eb;
+        text-decoration: none;
+        margin-right: 22px;
+        font-weight: bold;
+    }
+
+    .nav a:hover {
+        color: #f97316;
+    }
+
+    .container {
+        max-width: 500px;
+        margin: 40px auto;
+        background: #1c2024;
+        padding: 30px;
+        border-radius: 12px;
+        border: 1px solid #343a40;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    }
+
+    h1 {
+        text-align: center;
+        color: #f97316;
+    }
+
+    input, select {
+        width: 100%;
+        padding: 12px;
+        margin-top: 10px;
+        margin-bottom: 15px;
+        box-sizing: border-box;
+        background: #111315;
+        color: white;
+        border: 1px solid #f97316;
+        border-radius: 6px;
+    }
+
+    button {
+        width: 100%;
+        padding: 12px;
+        margin-top: 10px;
+        margin-bottom: 15px;
+        background: #f97316;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 16px;
+        font-weight: bold;
+    }
+
+    button:hover {
+        background: #c2410c;
+    }
+
+    #message {
+        text-align: center;
+        font-weight: bold;
+    }
+
+    @media (max-width: 600px) {
+        .container {
+            margin: 20px 15px;
+            padding: 20px;
+        }
+
+        .header {
+            padding: 15px;
+        }
+
+        .nav a {
+            display: inline-block;
+            margin: 8px;
+        }
+    }
+</style>
+</head>
+
+<body>
+<div class="header">
+
+    <div class="logo">⛏️ TARVEX</div>
+
+    <br>
+
+   <div class="nav">
+    <a href="index.html">🏠 Home</a>
+    <a href="dashboard.html">📊 Dashboard</a>
+    <a href="workers.html">👷 Workers</a>
+    <a href="location.html">🗺️ Location</a>
+    <a href="login.html">🔐 Login</a>
+</div>
+</div>
+
+<div class="container">
+
+    <h1>⛏️ TARVEX</h1>
+    <p style="text-align:center;">Mine Worker Registration</p>
+
+    <form id="workerForm">
+
+        <input type="text" id="name"
+               placeholder="Worker Name" required>
+
+        <input type="text" id="employeeId"
+               placeholder="Employee ID" required>
+
+        <input type="text" id="phone"
+               placeholder="Phone Number" required>
+               <input type="number" id="latitude"
+       placeholder="Latitude" step="any">
+
+<input type="number" id="longitude"
+       placeholder="Longitude" step="any">
+       <button type="button" onclick="getLocation()">
+    📍 Get My Location
+</button>
+
+        <select id="status">
+            <option value="ACTIVE">Active</option>
+            <option value="INACTIVE">Inactive</option>
+            <option value="EMERGENCY">Emergency</option>
+        </select>
+
+        <button type="submit">Add Worker</button>
+
+    </form>
+
+    <p id="message"></p>
+
+</div>
+
+<script>
+   
+    function getLocation() {
+
+    if (!navigator.geolocation) {
+        alert("Geolocation is not supported by this browser.");
+        return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+        function(position) {
+
+            document.getElementById("latitude").value =
+                position.coords.latitude;
+
+            document.getElementById("longitude").value =
+                position.coords.longitude;
+
+            alert("📍 Location detected successfully!");
+        },
+
+        function(error) {
+            alert("Unable to get location. Please allow location permission.");
+        }
+    );
+}
+document.getElementById("workerForm").addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const worker = {
+        name: document.getElementById("name").value,
+        employeeId: document.getElementById("employeeId").value,
+       phone: document.getElementById("phone").value,
+status: document.getElementById("status").value,
+latitude: document.getElementById("latitude").value
+    ? parseFloat(document.getElementById("latitude").value)
+    : null,
+longitude: document.getElementById("longitude").value
+    ? parseFloat(document.getElementById("longitude").value)
+    : null
+    };
+
+    try {
+
+        const response = await fetch("/api/workers", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(worker)
+        });
+
+        if (response.ok) {
+            document.getElementById("message").innerText =
+                "✅ Worker added successfully!";
+
+            document.getElementById("workerForm").reset();
+        } else {
+            document.getElementById("message").innerText =
+                "❌ Failed to add worker.";
+        }
+
+    } catch (error) {
+        document.getElementById("message").innerText =
+            "❌ Server connection failed.";
+    }
+});
+</script>
+
+</body>
+</html>
