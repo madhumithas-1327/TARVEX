@@ -95,3 +95,9 @@ Purpose: Mine Safety and Worker Monitoring
 
 ### Worker Monitoring
 ![Worker Monitoring](screenshots/worker-monitoring.png)
+
+## 🌐 Live Demo
+
+**Live Website:** https://tarvex-production.up.railway.app/
+
+TARVEX is a Mine Safety & Location Tracking System developed using Java, Spring Boot, MySQL, HTML, CSS, and JavaScript.
